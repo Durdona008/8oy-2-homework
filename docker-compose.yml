@@ -1,0 +1,64 @@
+services:
+  nest-app:
+    build:
+      context: ./docker-nest
+      dockerfile: Dockerfile
+
+    container_name: nest-app
+
+    ports:
+      - "3000:3000"
+
+    depends_on:
+      - postgres
+      - mongo
+
+    environment:
+      PORT: 3000
+
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nestdb
+
+      MONGO_URI: mongodb://mongo:27017/nestmongo
+
+    volumes:
+      - ./docker-nest:/app
+      - /app/node_modules
+
+    command: npm run start:dev
+
+  postgres:
+    image: postgres:16
+    container_name: postgres-db
+
+    restart: always
+
+    ports:
+      - "5432:5432"
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: nestdb
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mongo:
+    image: mongo:7
+    container_name: mongo-db
+
+    restart: always
+
+    ports:
+      - "27017:27017"
+
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  postgres_data:
+  mongo_data:
